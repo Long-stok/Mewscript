@@ -1,0 +1,34 @@
+lua
+-- Tăng tốc độ chạy lên 25% so với tốc độ mặc định
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local SPEED_MULTIPLIER = 1.25
+local player = Players.LocalPlayer
+
+local baseSpeed = nil
+
+local function applySpeed(character)
+	local humanoid = character:WaitForChild("Humanoid")
+
+	-- Lưu tốc độ gốc của nhân vật (chỉ lưu một lần)
+	if not baseSpeed then
+		baseSpeed = humanoid.WalkSpeed
+	end
+
+	humanoid.WalkSpeed = baseSpeed * SPEED_MULTIPLIER
+
+	-- Giữ tốc độ không bị game ghi đè
+	humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+		local target = baseSpeed * SPEED_MULTIPLIER
+		if humanoid.WalkSpeed ~= target then
+			humanoid.WalkSpeed = target
+		end
+	end)
+end
+
+if player.Character then
+	applySpeed(player.Character)
+end
+
+player.CharacterAdded:Connect(applySpeed)
